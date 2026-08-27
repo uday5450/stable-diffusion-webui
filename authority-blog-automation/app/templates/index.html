@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SEO Blog Control Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Georgia&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f9fafb;          /* Minimalist light background */
+            --card-bg: #ffffff;           /* Clean white card background */
+            --card-border: #e5e7eb;       /* Soft light-gray border */
+            --accent-primary: #111827;     /* Bold black accent */
+            --accent-secondary: #4b5563;   /* Slate/dark gray accent */
+            --accent-green: #059669;      /* Forest green */
+            --accent-yellow: #d97706;     /* Deep amber */
+            --accent-red: #dc2626;        /* Crimson red */
+            --text-main: #374151;         /* Charcoal body text */
+            --text-muted: #6b7280;        /* Gray muted text */
+            --text-heading: #111827;      /* Solid black headers */
+            --input-bg: #ffffff;          /* White input background */
+            --glow-color: rgba(17, 24, 39, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            border-bottom: 1px solid var(--card-border);
+            padding: 1.25rem 2rem;
+            background-color: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1.logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            background-color: rgba(5, 150, 105, 0.05);
+            color: var(--accent-green);
+            padding: 0.3rem 0.65rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(5, 150, 105, 0.15);
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        h2.card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.75rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.15s ease;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--glow-color);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Dynamic Internal Links Builder */
+        .links-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            background-color: #f9fafb;
+            padding: 0.85rem;
+            border-radius: 6px;
+            border: 1px dashed #d1d5db;
+        }
+
+        .link-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr auto;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover {
+            color: var(--accent-red);
+            background-color: rgba(220, 38, 38, 0.05);
+        }
+
+        .btn-add-link {
+            background: none;
+            border: 1px dashed #9ca3af;
+            color: var(--accent-secondary);
+            padding: 0.45rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn-add-link:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background-color: #f3f4f6;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1.25rem;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1f2937;
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: var(--accent-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Preview Area Card */
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 500px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            background-color: #f3f4f6;
+            padding: 0.2rem;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+        }
+
+        .tab {
+            padding: 0.4rem 0.85rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+            background: none;
+        }
+
+        .tab.active {
+            color: var(--text-heading);
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* SEO Score Component */
+        .seo-badge-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            background-color: #f3f4f6;
+            border: 2px solid var(--card-border);
+        }
+
+        .score-good {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background-color: rgba(5, 150, 105, 0.05);
+        }
+
+        .score-average {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+            background-color: rgba(217, 119, 6, 0.05);
+        }
+
+        .score-poor {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            background-color: rgba(220, 38, 38, 0.05);
+        }
+
+        .score-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .score-val {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 800px;
+            padding-right: 0.5rem;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Realistic Live Blog Preview Page (Matches screenshots) */
+        .article-content {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 1rem 0;
+        }
+
+        /* Category label at top */
+        .blog-category-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Blog Title H1 (matches font spacing of live pages) */
+        .article-content h1 {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 2.35rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            line-height: 1.2;
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        /* Live Author Bar */
+        .blog-author-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .author-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #e5e7eb;
+            border: 1px solid #d1d5db;
+        }
+
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            margin: 0 !important; /* Reset margin */
+            border: none !important;
+            border-radius: 0 !important;
+        }
+
+        .author-meta-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .author-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        .post-date-read {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .post-date-read .meta-dot {
+            font-size: 0.6rem;
+            color: #9ca3af;
+        }
+
+        /* Featured Cover Image right below author info */
+        .blog-featured-cover {
+            width: 100%;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            display: none;
+        }
+
+        .blog-featured-cover img {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Blog body elements */
+        .rendered-html-body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: #2c3e50;
+        }
+
+        .rendered-html-body h2 {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-top: 2.25rem;
+            margin-bottom: 1rem;
+            color: var(--text-heading);
+            line-height: 1.3;
+        }
+
+        .rendered-html-body h3 {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1.75rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-heading);
+        }
+
+        .rendered-html-body p {
+            margin-bottom: 1.5rem;
+        }
+
+        .rendered-html-body ul, .rendered-html-body ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .rendered-html-body li {
+            margin-bottom: 0.45rem;
+        }
+
+        .rendered-html-body blockquote {
+            border-left: 3px solid var(--accent-primary);
+            padding: 0.5rem 0 0.5rem 1.25rem;
+            margin: 1.75rem 0;
+            font-style: italic;
+            color: var(--accent-secondary);
+            font-size: 1.1rem;
+        }
+
+        .rendered-html-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.75rem 0;
+            font-size: 0.9rem;
+        }
+
+        .rendered-html-body th, .rendered-html-body td {
+            border: 1px solid #d1d5db;
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+        }
+
+        .rendered-html-body th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        .rendered-html-body tr:nth-child(even) td {
+            background-color: #fcfcfc;
+        }
+
+        .rendered-html-body img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1.75rem 0;
+            border: 1px solid var(--card-border);
+            display: block;
+        }
+
+        .rendered-html-body a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .rendered-html-body a:hover {
+            color: #1d4ed8;
+        }
+
+        /* Raw JSON code view */
+        pre {
+            background-color: #f9fafb;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+        }
+
+        code {
+            color: var(--accent-secondary);
+        }
+
+        /* SEO Meta Data panel styling */
+        .meta-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .meta-item {
+            background-color: #f9fafb;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 0.85rem;
+        }
+
+        .meta-item-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.03em;
+        }
+
+        .meta-item-content {
+            font-size: 0.9rem;
+            color: var(--text-heading);
+            word-break: break-all;
+        }
+
+        /* Inline badges list */
+        .badges-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.2rem;
+        }
+
+        .badge {
+            background-color: #f3f4f6;
+            color: var(--accent-primary);
+            border: 1px solid #d1d5db;
+            padding: 0.2rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-category {
+            background-color: rgba(75, 85, 99, 0.05);
+            color: var(--accent-secondary);
+            border-color: #d1d5db;
+        }
+
+        /* Clean light console panel */
+        .console-logs {
+            background-color: #f9fafb;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 0.85rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            height: 160px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .log-entry {
+            line-height: 1.4;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            margin-right: 0.5rem;
+        }
+
+        .log-info { color: #2563eb; }
+        .log-success { color: var(--accent-green); }
+        .log-warn { color: var(--accent-yellow); }
+        .log-error { color: var(--accent-red); }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 2px solid rgba(0,0,0,0.1);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border-left-color: var(--accent-primary);
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        /* Center info layout for empty states */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            color: var(--text-muted);
+            text-align: center;
+            gap: 0.75rem;
+            padding: 4rem 0;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            stroke: rgba(0,0,0,0.15);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.6; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <h1 class="logo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Blog Writer Control Panel
+            </h1>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                Ready
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Control Card Panel (Inputs) -->
+        <div class="card">
+            <h2 class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"></path></svg>
+                Article Strategy
+            </h2>
+
+            <div class="form-group">
+                <label for="topic">Blog Post Topic / Title</label>
+                <input type="text" id="topic" placeholder="e.g., Tagrisso 80 mg Cost Guide" required>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" id="btn_generate" onclick="runWorkflow('generate')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Generate Preview
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn_full" onclick="runWorkflow('full')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15c.7-1.2 1-2.5.7-3.9-.4-2-2.4-3.2-4.4-2.7l-1.8.4c.1-.4.2-.8.2-1.2 0-2.8-2.2-5-5-5-2 0-3.8 1.2-4.6 3l-1.1 2.3c-.6-.2-1.2-.3-1.8-.3-2.8 0-5 2.2-5 5 0 2 1.2 3.8 3 4.6l2.3 1.1c.2.6.3 1.2.3 1.8 0 2.8 2.2 5 5 5 2 0 3.8-1.2 4.6-3l1.1-2.3c.6.2 1.2.3 1.8.3 2.8 0 5-2.2 5-5 0-2-1.2-3.8-3-4.6l-2.3-1.1z"/></svg>
+                    Generate & Save as Draft
+                </button>
+            </div>
+
+            <!-- Execution Logs -->
+            <div class="form-group">
+                <label>Status Console</label>
+                <div class="console-logs" id="console_logs">
+                    <div class="log-entry"><span class="log-time">[System]</span> Ready. Input a blog title above.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Card Panel (Output) -->
+        <div class="card preview-container" id="preview_card">
+            <div class="preview-header">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button type="button" class="tab active" onclick="switchTab('tab_rendered')">Blog Post Preview</button>
+                    <button type="button" class="tab" onclick="switchTab('tab_seo')">SEO Metrics</button>
+                    <button type="button" class="tab" onclick="switchTab('tab_json')">JSON Code</button>
+                </div>
+
+                <!-- SEO Score Badge -->
+                <div class="seo-badge-container" id="seo_score_container" style="display: none;">
+                    <div class="score-circle" id="score_circle">--</div>
+                    <div class="score-label">
+                        <span class="score-title">SEO Score</span>
+                        <span class="score-val" id="score_grade">Unknown</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 1: Rendered HTML Preview -->
+            <div class="tab-panel active" id="tab_rendered">
+                <div class="empty-state" id="rendered_empty">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 4a2 2 0 00-2-2v3m2-3V9m0 0a2 2 0 01-2-2v3m2-3V5a2 2 0 11-2-2v3m2-3h-2M3 10h18M7 15h1m4 0h1m-7 4h12"></path></svg>
+                    <p>Enter a title on the left and run "Generate Preview" to see how the post will display on your live website.</p>
+                </div>
+                <div class="article-content" id="rendered_content" style="display: none;">
+                    <!-- Live mockup view containing category tag, title, author bar, cover photo, and html body -->
+                </div>
+            </div>
+
+            <!-- TAB 2: SEO Parameters -->
+            <div class="tab-panel" id="tab_seo">
+                <div class="empty-state" id="seo_empty">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    <p>SEO validation parameters will load here.</p>
+                </div>
+                <div class="meta-list" id="seo_content" style="display: none;">
+                    <div class="meta-item">
+                        <div class="meta-item-title">SEO Title</div>
+                        <div class="meta-item-content" id="meta_seo_title"></div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-item-title">Meta Description</div>
+                        <div class="meta-item-content" id="meta_description"></div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-item-title">URL Slug</div>
+                        <div class="meta-item-content" id="meta_slug"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="meta-item">
+                            <div class="meta-item-title">Primary Keyword</div>
+                            <div class="meta-item-content" id="meta_primary_keyword"></div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-item-title">Recommended Schema</div>
+                            <div class="meta-item-content" id="meta_schema"></div>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-item-title">Wix Categories</div>
+                        <div class="meta-item-content">
+                            <div class="badges-list" id="meta_categories"></div>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-item-title">Tags</div>
+                        <div class="badges-list" id="meta_tags"></div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-item-title">SEO Score Feedback</div>
+                        <div class="meta-item-content" id="seo_feedback_list" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Raw API Response -->
+            <div class="tab-panel" id="tab_json">
+                <div class="empty-state" id="json_empty">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <p>Raw JSON object response will load here.</p>
+                </div>
+                <pre id="json_content" style="display: none;"><code class="language-json"></code></pre>
+            </div>
+
+            <!-- Save To Wix Draft Action Bar (when preview is loaded) -->
+            <div id="save_draft_action_bar" style="display: none; border-top: 1px solid var(--card-border); padding-top: 1.25rem; margin-top: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Preview Staged</div>
+                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--accent-green);">Ready to sync as draft in Wix Blog</div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn_save_draft" style="width: auto;" onclick="saveStagedDraft()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        Save Draft to Wix Blog
+                    </button>
+                </div>
+            </div>
+
+            <!-- Successfully Drafted Details Card -->
+            <div id="wix_success_bar" style="display: none; background-color: rgba(5, 150, 105, 0.05); border: 1px solid rgba(5, 150, 105, 0.15); border-radius: 6px; padding: 1rem; margin-top: auto; display: flex; flex-direction: column; gap: 0.35rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-green); font-weight: 600; font-size: 0.95rem;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Wix Blog Draft Created Successfully!
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-main);">
+                    <strong>Wix Draft ID:</strong> <span id="wix_draft_id_display" style="font-family: monospace; font-weight: 600; color: #db2777;"></span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                    Check your Wix Dashboard under <strong>Blog -> Drafts</strong> to edit or publish.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Staged article object for upload
+        let stagedArticle = null;
+
+        function log(message, type = "info") {
+            const consoleBox = document.getElementById("console_logs");
+            const time = new Date().toLocaleTimeString();
+            let colorClass = "log-info";
+            if (type === "success") colorClass = "log-success";
+            if (type === "warn") colorClass = "log-warn";
+            if (type === "error") colorClass = "log-error";
+
+            const entry = document.createElement("div");
+            entry.className = "log-entry";
+            entry.innerHTML = `<span class="log-time">[${time}]</span><span class="${colorClass}">${message}</span>`;
+            consoleBox.appendChild(entry);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function getFormData() {
+            const topic = document.getElementById("topic").value.trim();
+
+            if (!topic) {
+                alert("Please enter a blog post topic/title.");
+                return null;
+            }
+
+            return {
+                topic,
+                primary_keyword: null,
+                language: "English",
+                target_country: "US",
+                internal_links: []
+            };
+        }
+
+        function switchTab(panelId) {
+            document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+
+            const clickedTab = Array.from(document.querySelectorAll(".tab")).find(t => t.getAttribute("onclick").includes(panelId));
+            if (clickedTab) clickedTab.classList.add("active");
+
+            const activePanel = document.getElementById(panelId);
+            if (activePanel) activePanel.classList.add("active");
+        }
+
+        function setUIDisabled(disabled) {
+            document.getElementById("btn_generate").disabled = disabled;
+            document.getElementById("btn_full").disabled = disabled;
+            document.getElementById("topic").disabled = disabled;
+        }
+
+        async function runWorkflow(type) {
+            const payload = getFormData();
+            if (!payload) return;
+
+            setUIDisabled(true);
+            stagedArticle = null;
+
+            document.getElementById("rendered_empty").style.display = "flex";
+            document.getElementById("rendered_content").style.display = "none";
+            document.getElementById("seo_empty").style.display = "flex";
+            document.getElementById("seo_content").style.display = "none";
+            document.getElementById("json_empty").style.display = "flex";
+            document.getElementById("json_content").style.display = "none";
+            document.getElementById("seo_score_container").style.display = "none";
+            document.getElementById("save_draft_action_bar").style.display = "none";
+            document.getElementById("wix_success_bar").style.display = "none";
+
+            log(`Starting workflow: ${type === "generate" ? "Preview Generation" : "Full Generation & Wix Draft"}`, "info");
+            
+            const endpoint = type === "generate" ? "/api/blog/generate" : "/api/blog/create";
+            const targetButton = type === "generate" ? document.getElementById("btn_generate") : document.getElementById("btn_full");
+            targetButton.innerHTML = `<div class="spinner"></div> Processing...`;
+
+            try {
+                log("Executing API request to backend (Groq GPT-OSS 120B reasoning model)...", "info");
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || data.detail || "Server returned an error");
+                }
+
+                log("AI blog generation and validations completed successfully!", "success");
+                
+                document.getElementById("json_empty").style.display = "none";
+                const jsonEl = document.getElementById("json_content");
+                jsonEl.style.display = "block";
+                jsonEl.querySelector("code").textContent = JSON.stringify(data, null, 2);
+
+                if (type === "generate") {
+                    stagedArticle = data.blog;
+                    populatePreview(data.blog, data.seo_validation);
+                    document.getElementById("save_draft_action_bar").style.display = "block";
+                } else {
+                    populatePreview(data, null);
+                    showWixSuccess(data.draft_id);
+                }
+
+            } catch (err) {
+                log(`Workflow Error: ${err.message}`, "error");
+                alert(`Error: ${err.message}`);
+            } finally {
+                setUIDisabled(false);
+                targetButton.innerHTML = type === "generate" 
+                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Generate Preview`
+                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.2 15c.7-1.2 1-2.5.7-3.9-.4-2-2.4-3.2-4.4-2.7l-1.8.4c.1-.4.2-.8.2-1.2 0-2.8-2.2-5-5-5-2 0-3.8 1.2-4.6 3l-1.1 2.3c-.6-.2-1.2-.3-1.8-.3-2.8 0-5 2.2-5 5 0 2 1.2 3.8 3 4.6l2.3 1.1c.2.6.3 1.2.3 1.8 0 2.8 2.2 5 5 5 2 0 3.8-1.2 4.6-3l1.1-2.3c.6.2 1.2.3 1.8.3 2.8 0 5-2.2 5-5 0-2-1.2-3.8-3-4.6l-2.3-1.1z"/></svg> Generate & Save as Draft`;
+            }
+        }
+
+        function populatePreview(blog, seoValidation) {
+            // 1. Article Content Render
+            document.getElementById("rendered_empty").style.display = "none";
+            const renderedDiv = document.getElementById("rendered_content");
+            renderedDiv.style.display = "block";
+            
+            // Extract cover image if present in HTML, to place it as featured cover mockup
+            let coverImgSrc = "";
+            let cleanedBodyHtml = blog.content_html || "";
+            
+            try {
+                const tempDiv = document.createElement("div");
+                tempDiv.innerHTML = blog.content_html || "";
+                const firstImg = tempDiv.querySelector("img");
+                if (firstImg) {
+                    coverImgSrc = firstImg.src;
+                    // We keep it in body too, but let's show it in the header mockup
+                }
+            } catch (e) {
+                console.error("Error parsing cover image: ", e);
+            }
+
+            const formattedDate = new Date().toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+
+            // Build realistic live post page structure
+            renderedDiv.innerHTML = `
+                <div class="blog-category-label">${(blog.categories && blog.categories[0]) || "HEALTH TIPS"}</div>
+                <h1>${blog.title || "Untitled Blog Post"}</h1>
+                
+                <div class="blog-author-bar">
+                    <div class="author-avatar">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="Dr. Charles Drew">
+                    </div>
+                    <div class="author-meta-info">
+                        <div class="author-name">Dr. Charles Drew</div>
+                        <div class="post-date-read">
+                            <span>${formattedDate}</span>
+                            <span class="meta-dot">•</span>
+                            <span>3 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${coverImgSrc ? `<div class="blog-featured-cover" style="display: block;"><img src="${coverImgSrc}" alt="Cover Image"></div>` : ''}
+                
+                <div class="rendered-html-body">${cleanedBodyHtml}</div>
+            `;
+
+            // 2. SEO & Metadata
+            document.getElementById("seo_empty").style.display = "none";
+            document.getElementById("seo_content").style.display = "block";
+
+            document.getElementById("meta_seo_title").textContent = blog.seo_title || "--";
+            document.getElementById("meta_description").textContent = blog.meta_description || "--";
+            document.getElementById("meta_slug").textContent = blog.slug || "--";
+            document.getElementById("meta_primary_keyword").textContent = blog.primary_keyword || "--";
+            document.getElementById("meta_schema").textContent = blog.schema_type || "Article";
+
+            // Categories
+            const catContainer = document.getElementById("meta_categories");
+            catContainer.innerHTML = "";
+            (blog.categories || []).forEach(cat => {
+                const badge = document.createElement("span");
+                badge.className = "badge badge-category";
+                badge.textContent = cat.toUpperCase();
+                catContainer.appendChild(badge);
+            });
+            if (!catContainer.innerHTML) catContainer.innerHTML = '<span style="color: var(--text-muted);">None</span>';
+
+            // Tags
+            const tagContainer = document.getElementById("meta_tags");
+            tagContainer.innerHTML = "";
+            (blog.tags || []).forEach(tag => {
+                const badge = document.createElement("span");
+                badge.className = "badge";
+                badge.textContent = tag;
+                tagContainer.appendChild(badge);
+            });
+            if (!tagContainer.innerHTML) tagContainer.innerHTML = '<span style="color: var(--text-muted);">None</span>';
+
+            // SEO Score Meter
+            if (seoValidation) {
+                document.getElementById("seo_score_container").style.display = "flex";
+                const circle = document.getElementById("score_circle");
+                const grade = document.getElementById("score_grade");
+                const score = seoValidation.score || 0;
+
+                circle.textContent = score;
+                circle.className = "score-circle"; // Reset
+                
+                if (score >= 80) {
+                    circle.classList.add("score-good");
+                    grade.textContent = "Good";
+                    grade.style.color = "var(--accent-green)";
+                } else if (score >= 50) {
+                    circle.classList.add("score-average");
+                    grade.textContent = "Fair";
+                    grade.style.color = "var(--accent-yellow)";
+                } else {
+                    circle.classList.add("score-poor");
+                    grade.textContent = "Poor";
+                    grade.style.color = "var(--accent-red)";
+                }
+
+                // Feedback Warnings Lists
+                const feedbackDiv = document.getElementById("seo_feedback_list");
+                feedbackDiv.innerHTML = "";
+                
+                const warnings = seoValidation.issues || [];
+                const recommendations = seoValidation.warnings || [];
+
+                if (warnings.length === 0 && recommendations.length === 0) {
+                    feedbackDiv.innerHTML = '<div style="color: var(--accent-green); font-weight: 600;">✓ Excellent SEO structure! All criteria successfully met.</div>';
+                } else {
+                    if (warnings.length > 0) {
+                        feedbackDiv.innerHTML += `
+                            <div style="color: var(--accent-red); font-weight: 600; margin-bottom: 0.2rem;">SEO Fixes Needed:</div>
+                            <ul style="margin-left: 1.25rem; margin-bottom: 0.5rem;">
+                                ${warnings.map(w => `<li style="color: var(--accent-red);">${w}</li>`).join('')}
+                            </ul>
+                        `;
+                    }
+                    if (recommendations.length > 0) {
+                        feedbackDiv.innerHTML += `
+                            <div style="color: var(--accent-yellow); font-weight: 600; margin-bottom: 0.2rem;">SEO Recommendations:</div>
+                            <ul style="margin-left: 1.25rem;">
+                                ${recommendations.map(r => `<li style="color: var(--accent-yellow);">${r}</li>`).join('')}
+                            </ul>
+                        `;
+                    }
+                }
+            }
+
+            switchTab("tab_rendered");
+        }
+
+        async function saveStagedDraft() {
+            if (!stagedArticle) return;
+
+            const saveBtn = document.getElementById("btn_save_draft");
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<div class="spinner" style="width: 14px; height: 14px;"></div> Syncing...`;
+            log("Uploading draft post straight to Wix Blog dashboard...", "info");
+
+            try {
+                const response = await fetch("/api/blog/create-draft", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(stagedArticle)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || data.detail || "Failed to create draft in Wix");
+                }
+
+                log(`Successfully created Wix Blog Draft! ID: ${data.draft_id}`, "success");
+                showWixSuccess(data.draft_id);
+                document.getElementById("save_draft_action_bar").style.display = "none";
+
+            } catch (err) {
+                log(`Wix Sync Error: ${err.message}`, "error");
+                alert(`Sync Error: ${err.message}`);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> Save Draft to Wix Blog`;
+            }
+        }
+
+        function showWixSuccess(draftId) {
+            document.getElementById("wix_success_bar").style.display = "flex";
+            document.getElementById("wix_draft_id_display").textContent = draftId;
+        }
+    </script>
+</body>
+</html>

@@ -278,8 +278,33 @@ def convert_html_to_wix_content(html: str, wix_service=None) -> dict:
     """Helper function to isolate the HTML to Wix Ricos JSON schema conversion."""
     parser = HTMLToRicosParser(wix_service)
     parser.feed(html)
+    
+    spaced_nodes = []
+    import uuid
+    
+    for i, node in enumerate(parser.root_nodes):
+        spaced_nodes.append(node)
+        
+        # Insert an empty paragraph spacer AFTER this node if it's not the last node
+        # and it's not a heading node (to keep headings close to their content)
+        if i < len(parser.root_nodes) - 1:
+            current_type = node.get("type")
+            if current_type != "HEADING":
+                spacer = {
+                    "type": "PARAGRAPH",
+                    "id": f"space-{uuid.uuid4().hex[:8]}",
+                    "nodes": [],
+                    "style": {},
+                    "paragraphData": {
+                        "textStyle": {
+                            "textAlignment": "AUTO"
+                        }
+                    }
+                }
+                spaced_nodes.append(spacer)
+
     return {
-        "nodes": parser.root_nodes,
+        "nodes": spaced_nodes,
         "metadata": {
             "version": 1
         },
